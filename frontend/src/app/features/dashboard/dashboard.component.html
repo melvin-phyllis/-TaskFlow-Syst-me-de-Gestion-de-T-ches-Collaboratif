@@ -1,0 +1,298 @@
+<app-layout>
+  <div class="p-6 lg:p-8 max-w-[1600px] mx-auto">
+
+    <!-- Page Header -->
+    <div class="mb-8">
+      <h1 class="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">Tableau de bord</h1>
+      <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">{{ formattedDate }}</p>
+    </div>
+
+    @if (loading()) {
+    <div class="flex flex-col items-center justify-center py-24 gap-3">
+      <div class="w-10 h-10 border-[3px] border-brand-rose border-t-transparent rounded-full animate-spin"></div>
+      <p class="text-sm text-gray-500 dark:text-gray-400">Chargement...</p>
+    </div>
+    } @else if (error()) {
+    <div
+      class="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 rounded-xl p-4 text-sm animate-fade-in">
+      {{ error() }}</div>
+    } @else if (stats()) {
+
+    <!-- ═══════ Stat Cards ═══════ -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+
+      <!-- Total Tasks -->
+      <div
+        class="bg-white dark:bg-brand-dark border border-gray-200/80 dark:border-gray-700/50 rounded-2xl p-6 shadow-sm hover:shadow-md dark:shadow-none transition-shadow animate-fade-in-up"
+        style="animation-delay: 50ms;">
+        <div class="flex justify-between items-start mb-4">
+          <div>
+            <p class="text-gray-500 dark:text-gray-400 text-xs font-medium mb-1 uppercase tracking-wide">Total des
+              tâches</p>
+            <h3 class="text-3xl font-bold text-gray-900 dark:text-white">{{ stats()!.total }}</h3>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-brand-teal/20 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-brand-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+          +12% cette semaine
+        </div>
+      </div>
+
+      <!-- Completed -->
+      <div
+        class="bg-white dark:bg-brand-dark border border-gray-200/80 dark:border-gray-700/50 rounded-2xl p-6 shadow-sm hover:shadow-md dark:shadow-none transition-shadow animate-fade-in-up"
+        style="animation-delay: 100ms;">
+        <div class="flex justify-between items-start mb-4">
+          <div>
+            <p class="text-gray-500 dark:text-gray-400 text-xs font-medium mb-1 uppercase tracking-wide">Terminées</p>
+            <h3 class="text-3xl font-bold text-gray-900 dark:text-white">{{ stats()!.by_status['completed'] || 0 }}</h3>
+          </div>
+          <div
+            class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 text-gray-400 text-xs font-medium">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Mise à jour: il y a 2h
+        </div>
+      </div>
+
+      <!-- Overdue -->
+      <div
+        class="bg-white dark:bg-brand-dark border border-gray-200/80 dark:border-gray-700/50 rounded-2xl p-6 shadow-sm hover:shadow-md dark:shadow-none transition-shadow animate-fade-in-up"
+        style="animation-delay: 150ms;">
+        <div class="flex justify-between items-start mb-4">
+          <div>
+            <p class="text-gray-500 dark:text-gray-400 text-xs font-medium mb-1 uppercase tracking-wide">En retard</p>
+            <h3 class="text-3xl font-bold text-gray-900 dark:text-white">{{ stats()!.overdue }}</h3>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-brand-rose/10 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-brand-rose" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 text-brand-rose text-xs font-medium">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd"
+              d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+              clip-rule="evenodd" />
+          </svg>
+          Attention requise
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═══════ Recent Projects ═══════ -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-lg font-bold text-gray-900 dark:text-white">Projets récents</h2>
+        <a routerLink="/projects" class="text-sm font-semibold text-brand-rose hover:text-brand-rose/80 transition">
+          Voir tout →
+        </a>
+      </div>
+
+      @if (recentProjects().length === 0) {
+      <div class="bg-white dark:bg-brand-dark border border-gray-200/80 dark:border-gray-700/50 rounded-2xl p-8 text-center">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+          <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+          </svg>
+        </div>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Aucun projet trouvé.</p>
+        <button routerLink="/projects"
+          class="mt-4 px-4 py-2 bg-brand-rose text-white text-sm font-medium rounded-xl hover:bg-brand-rose/90 transition">
+          Créer un projet
+        </button>
+      </div>
+      } @else {
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (project of recentProjects(); track project.id; let i = $index) {
+        <div
+          class="bg-white dark:bg-brand-dark border border-gray-200/80 dark:border-gray-700/50 rounded-2xl overflow-hidden shadow-sm hover:shadow-md dark:shadow-none hover:border-gray-300 dark:hover:border-gray-600 transition-all cursor-pointer group"
+          [routerLink]="['/projects', project.id]">
+
+          <!-- Project Header with gradient -->
+          @if (i % 3 === 0) {
+          <div class="h-28 bg-gradient-to-br from-brand-teal to-brand-teal/60 relative flex items-end p-4">
+            <span
+              class="absolute top-3 right-3 px-2.5 py-1 bg-white/90 backdrop-blur-sm rounded-lg text-[10px] font-bold text-emerald-600 uppercase tracking-wider shadow-sm">
+              Actif
+            </span>
+          </div>
+          } @else if (i % 3 === 1) {
+          <div class="h-28 bg-gradient-to-br from-brand-rose to-brand-rose/60 relative flex items-end p-4">
+            <span
+              class="absolute top-3 right-3 px-2.5 py-1 bg-white/90 backdrop-blur-sm rounded-lg text-[10px] font-bold text-amber-600 uppercase tracking-wider shadow-sm">
+              En cours
+            </span>
+          </div>
+          } @else {
+          <div class="h-28 bg-gradient-to-br from-gray-600 to-gray-400 relative flex items-end p-4">
+            <span
+              class="absolute top-3 right-3 px-2.5 py-1 bg-white/90 backdrop-blur-sm rounded-lg text-[10px] font-bold text-gray-600 uppercase tracking-wider shadow-sm">
+              Planification
+            </span>
+          </div>
+          }
+
+          <div class="p-5">
+            <h4 class="text-base font-bold text-gray-900 dark:text-white mb-1.5 group-hover:text-brand-rose transition">
+              {{ project.name }}
+            </h4>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-5 line-clamp-2">
+              {{ project.description || 'Aucune description fournie.' }}
+            </p>
+
+            <div class="flex items-center justify-between mb-3">
+              <!-- Member avatars -->
+              <div class="flex items-center -space-x-2">
+                @if (project.members && project.members.length > 0) {
+                @for (member of project.members.slice(0, 3); track member.id) {
+                <div
+                  class="w-7 h-7 rounded-full bg-brand-rose/10 text-brand-rose text-[9px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-brand-dark"
+                  [title]="member.name">
+                  {{ getInitials(member.name) }}
+                </div>
+                }
+                @if (project.members.length > 3) {
+                <div
+                  class="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 text-[9px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-brand-dark">
+                  +{{ project.members.length - 3 }}
+                </div>
+                }
+                } @else {
+                <div
+                  class="w-7 h-7 rounded-full bg-brand-teal/10 text-brand-teal text-[9px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-brand-dark"
+                  [title]="project.owner.name">
+                  {{ getInitials(project.owner.name) }}
+                </div>
+                }
+              </div>
+
+              <span class="text-xs font-semibold" [class.text-emerald-600]="project.progress === 100"
+                [class.text-gray-500]="project.progress < 100">
+                {{ project.progress }}%
+              </span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-1.5 overflow-hidden">
+              <div class="bg-brand-rose h-1.5 rounded-full transition-all duration-300"
+                [style.width]="project.progress + '%'"></div>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+      }
+    </div>
+
+    <!-- ═══════ My Tasks Summary ═══════ -->
+    <div>
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-3">
+          <h2 class="text-lg font-bold text-gray-900 dark:text-white">Mes tâches</h2>
+          @if (stats()!.overdue > 0) {
+          <span
+            class="px-2.5 py-1 bg-brand-rose/10 text-brand-rose rounded-lg text-[10px] font-bold uppercase tracking-wider">
+            {{ stats()!.overdue }} urgent{{ stats()!.overdue > 1 ? 's' : '' }}
+          </span>
+          }
+        </div>
+        <a routerLink="/tasks" class="text-sm font-semibold text-brand-rose hover:text-brand-rose/80 transition">
+          Voir tout →
+        </a>
+      </div>
+
+      <div class="bg-white dark:bg-brand-dark border border-gray-200/80 dark:border-gray-700/50 rounded-2xl overflow-hidden shadow-sm dark:shadow-none">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr class="border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-brand-darker/50">
+                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Tâche</th>
+                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Projet</th>
+                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Priorité</th>
+                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Échéance</th>
+                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Statut</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+              @if (recentTasks().length === 0) {
+              <tr>
+                <td colspan="5" class="py-12 text-center">
+                  <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">Aucune tâche assignée.</p>
+                </td>
+              </tr>
+              } @else {
+              @for (task of recentTasks().slice(0, 5); track task.id) {
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-brand-darker/50 transition cursor-pointer group" [routerLink]="['/tasks', task.id]">
+                <td class="py-4 px-5">
+                  <div class="flex items-center gap-3">
+
+                    <span class="text-sm font-medium text-gray-900 dark:text-white line-clamp-1">{{ task.title }}</span>
+                  </div>
+                </td>
+                <td class="py-4 px-5 text-sm text-gray-500 dark:text-gray-400 line-clamp-1">
+                  {{ task.project.name }}
+                </td>
+                <td class="py-4 px-5">
+                  <span
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider"
+                    [class]="getPriorityColor(task.priority)">
+                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                    {{ getPriorityLabel(task.priority) }}
+                  </span>
+                </td>
+                <td class="py-4 px-5 text-sm">
+                  @if (task.is_overdue) {
+                  <span class="text-brand-rose font-medium">En retard</span>
+                  } @else if (!task.due_date) {
+                  <span class="text-gray-400">—</span>
+                  } @else {
+                  <span class="text-gray-700 dark:text-gray-300">{{ task.due_date | date:'d MMM yyyy':'':'fr-FR' }}</span>
+                  }
+                </td>
+                <td class="py-4 px-5">
+                  <span class="inline-flex px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider"
+                    [class]="getStatusColor(task.status)">
+                    {{ getStatusLabel(task.status) }}
+                  </span>
+                </td>
+              </tr>
+              }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    }
+
+  </div>
+</app-layout>

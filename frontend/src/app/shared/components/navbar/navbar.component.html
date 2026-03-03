@@ -1,0 +1,25 @@
+<nav class="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+  <div class="flex items-center gap-6">
+    <a routerLink="/dashboard" class="text-xl font-bold text-brand-rose">TaskFlow</a>
+    <div class="hidden md:flex items-center gap-4">
+      <a routerLink="/dashboard" routerLinkActive="text-brand-rose font-semibold"
+        class="text-gray-600 hover:text-brand-rose text-sm transition-colors">
+        Tableau de bord
+      </a>
+      <a routerLink="/projects" routerLinkActive="text-brand-rose font-semibold"
+        class="text-gray-600 hover:text-brand-rose text-sm transition-colors">
+        Projets
+      </a>
+      <a routerLink="/tasks" routerLinkActive="text-brand-rose font-semibold"
+        class="text-gray-600 hover:text-brand-rose text-sm transition-colors">
+        Tâches
+      </a>
+    </div>
+  </div>
+  <div class="flex items-center gap-3">
+    <span class="text-sm text-gray-600">{{ authStore.userName() }}</span>
+    <button (click)="logout()" class="text-sm text-gray-500 hover:text-red-600 transition-colors">
+      Déconnexion
+    </button>
+  </div>
+</nav>

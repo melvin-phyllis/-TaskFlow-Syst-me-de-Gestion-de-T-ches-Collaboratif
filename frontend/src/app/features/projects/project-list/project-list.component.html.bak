@@ -1,0 +1,571 @@
+<div class="flex min-h-screen bg-[#10101A] font-sans text-gray-100" (click)="closeMenus()">
+  <app-sidebar />
+
+  <main class="flex-1 w-full lg:w-auto overflow-hidden flex flex-col h-screen">
+
+    <!-- Top Navbar -->
+    <div class="flex items-center justify-between px-6 lg:px-8 py-4 border-b border-gray-800/60 bg-[#16162A] shrink-0">
+      <div class="flex-1 max-w-lg">
+        <div class="relative hidden sm:block">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </span>
+          <input type="text" placeholder="Filter projects..."
+            class="w-full pl-10 pr-4 py-2 bg-[#1E1E2D] border border-gray-700/50 rounded-lg text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition" />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 lg:gap-6">
+        <button class="relative p-2 text-gray-400 hover:text-white transition group">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+        </button>
+
+        <button (click)="showForm.set(true)"
+          class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-sm shadow-blue-500/20 shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          New Project
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 overflow-auto p-6 lg:p-8 custom-scrollbar">
+
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 shrink-0 animate-fade-in-up">
+        <div>
+          <h1 class="text-2xl lg:text-3xl font-extrabold text-white tracking-tight mb-1">Projects Dashboard</h1>
+          <p class="text-sm text-gray-400">Track and manage your team's ongoing initiatives</p>
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="flex items-center bg-[#1E1E2D] border border-gray-700/50 rounded-lg p-0.5 select-none shrink-0">
+          <button (click)="viewMode.set('grid')" [class.bg-\[#2A2A3C\]]="viewMode() === 'grid'"
+            [class.text-blue-500]="viewMode() === 'grid'" [class.text-gray-400]="viewMode() !== 'grid'"
+            class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md transition hover:text-gray-200">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            Grid
+          </button>
+          <button (click)="viewMode.set('list')" [class.bg-\[#2A2A3C\]]="viewMode() === 'list'"
+            [class.text-blue-500]="viewMode() === 'list'" [class.text-gray-400]="viewMode() !== 'list'"
+            class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md transition hover:text-gray-200">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+            List
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      @if (projectStore.loading()) {
+      <div class="flex flex-col items-center justify-center py-24 gap-3">
+        <div class="w-10 h-10 border-[3px] border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-sm text-gray-400">Loading projects...</p>
+      </div>
+
+      <!-- Empty state -->
+      } @else if (projectStore.projects().length === 0) {
+      <div
+        class="bg-[#16162A] rounded-2xl border border-dashed border-gray-700 py-16 lg:py-24 text-center animate-fade-in w-full max-w-2xl mx-auto mt-10">
+        <div class="w-14 h-14 rounded-full bg-blue-500/10 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-7 h-7 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2">No Projects</h3>
+        <p class="text-gray-400 text-sm mb-6">Create your first workspace to start collaborating.</p>
+        <button (click)="showForm.set(true)"
+          class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition">
+          Create Project
+        </button>
+      </div>
+
+      <!-- Projects Views -->
+      } @else {
+
+      <!-- ═══ Grid View ═══ -->
+      @if (viewMode() === 'grid') {
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in-up">
+
+        @for (project of projectStore.projects(); track project.id) {
+        <div
+          class="bg-[#16162A] rounded-2xl border border-gray-800/80 hover:border-gray-600/80 transition-all duration-300 overflow-hidden group hover:shadow-xl hover:shadow-black/20 flex flex-col h-[280px]"
+          [routerLink]="['/projects', project.id]">
+
+          <div class="p-6 flex-1 flex flex-col">
+            <!-- Card Header (Dot + Menu) -->
+            <div class="flex items-start justify-between mb-4">
+              <div class="w-3 h-3 rounded-full mt-1 shrink-0" [style.backgroundColor]="project.color"></div>
+              <!-- Dropdown Menu -->
+              <div class="relative" (click)="$event.stopPropagation()">
+                <button (click)="toggleMenu(project.id, $event)"
+                  class="p-1.5 rounded-lg text-gray-500 hover:text-gray-200 hover:bg-white/10 transition-colors opacity-0 group-hover:opacity-100">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z" />
+                  </svg>
+                </button>
+                @if (projectMenuOpen() === project.id) {
+                <div
+                  class="absolute right-0 top-9 w-44 bg-[#1E1E2D] border border-gray-700/60 rounded-xl shadow-2xl shadow-black/40 py-1.5 z-20">
+                  <button (click)="openEditModal(project, $event)"
+                    class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-white/5 transition">
+                    <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    Modifier
+                  </button>
+                  <button (click)="openDeleteFromMenu(project, $event)"
+                    class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-300 hover:text-red-400 hover:bg-red-500/5 transition">
+                    <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    Supprimer
+                  </button>
+                </div>
+                }
+              </div>
+            </div>
+
+            <!-- Title & Description -->
+            <h3 class="text-lg font-bold text-white mb-2 line-clamp-1 group-hover:text-blue-400 transition-colors">{{
+              project.name }}</h3>
+            <p class="text-sm text-gray-400 mb-6 line-clamp-2 leading-relaxed flex-1">{{ project.description || 'No
+              description provided for this project.' }}</p>
+
+            <!-- Progress Section -->
+            <div class="mt-auto">
+              <div
+                class="flex items-center justify-between text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2.5">
+                <span>Progress</span>
+                <span class="text-gray-300">
+                  {{ project.completed_tasks_count || 0 }} / {{ project.tasks_count || 0 }} tasks
+                </span>
+              </div>
+              <div class="w-full bg-gray-800 rounded-full h-1.5 overflow-hidden mb-6">
+                <div class="h-full rounded-full transition-all"
+                  [style.width.%]="project.tasks_count ? ((project.completed_tasks_count || 0) / project.tasks_count * 100) : 0"
+                  [style.backgroundColor]="project.color"></div>
+              </div>
+
+              <!-- Footer: Avatars & Status Badge -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center -space-x-2">
+                  @if (project.members && project.members.length > 0) {
+                  @for (member of project.members.slice(0, 3); track member.id) {
+                  <div
+                    class="w-7 h-7 rounded-full border-2 border-[#16162A] flex items-center justify-center text-[9px] font-bold"
+                    [style.backgroundColor]="project.color + '30'" [style.color]="project.color" [title]="member.name">
+                    {{ getInitials(member.name) }}
+                  </div>
+                  }
+                  @if (project.members.length > 3) {
+                  <div
+                    class="w-7 h-7 rounded-full border-2 border-[#16162A] flex items-center justify-center text-[9px] font-bold bg-gray-800 text-gray-300">
+                    +{{ project.members.length - 3 }}
+                  </div>
+                  }
+                  } @else {
+                  <span class="text-xs text-gray-600 italic">No contributors</span>
+                  }
+                </div>
+
+                <span
+                  class="px-2.5 py-1 rounded text-[9px] font-bold uppercase tracking-wider bg-[#1E1E2D] text-gray-300 border border-gray-700/50">
+                  {{ project.status === 'active' ? 'Active' : project.status === 'completed' ? 'Completed' : 'Planning'
+                  }}
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        }
+
+        <!-- "Create New Project" Card Button -->
+        <button (click)="showForm.set(true)"
+          class="bg-transparent rounded-2xl border border-dashed border-gray-700/80 hover:border-gray-500 hover:bg-[#16162A]/50 transition-all duration-300 flex flex-col items-center justify-center h-[280px] group text-center px-6">
+          <div
+            class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 group-hover:bg-blue-600 group-hover:text-white transition-colors mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+          </div>
+          <h3 class="text-sm font-bold text-gray-300 mb-2 group-hover:text-white transition">Create New Project</h3>
+          <p class="text-xs text-gray-500">Add a workspace for your next idea</p>
+        </button>
+
+      </div>
+      }
+
+      <!-- ═══ List View ═══ -->
+      @if (viewMode() === 'list') {
+      <div class="bg-[#16162A] border border-gray-800/60 rounded-2xl overflow-hidden animate-fade-in-up">
+
+        <!-- Table Header -->
+        <div
+          class="grid grid-cols-12 gap-4 px-6 py-3 border-b border-gray-800/80 text-[10px] font-bold text-gray-500 uppercase tracking-widest">
+          <div class="col-span-5">Project</div>
+          <div class="hidden sm:block sm:col-span-2">Members</div>
+          <div class="hidden sm:block sm:col-span-2">Progress</div>
+          <div class="col-span-4 sm:col-span-2">Status</div>
+          <div class="hidden sm:block sm:col-span-1 text-right">Actions</div>
+        </div>
+
+        <!-- Project Rows -->
+        @for (project of projectStore.projects(); track project.id) {
+        <div
+          class="grid grid-cols-12 gap-4 items-center px-6 py-4 border-b border-gray-800/40 hover:bg-[#1E1E2D] transition cursor-pointer group"
+          [routerLink]="['/projects', project.id]">
+
+          <!-- Name -->
+          <div class="col-span-5 flex items-center gap-3 min-w-0">
+            <div class="w-3 h-3 rounded-full shrink-0" [style.backgroundColor]="project.color"></div>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-white truncate group-hover:text-blue-400 transition">{{ project.name
+                }}</p>
+              @if (project.description) {
+              <p class="text-[10px] text-gray-500 truncate mt-0.5">{{ project.description }}</p>
+              }
+            </div>
+          </div>
+
+          <!-- Members (desktop) -->
+          <div class="hidden sm:flex sm:col-span-2 items-center -space-x-1.5">
+            @if (project.members && project.members.length > 0) {
+            @for (member of project.members.slice(0, 3); track member.id) {
+            <div
+              class="w-6 h-6 rounded-full border border-[#16162A] flex items-center justify-center text-[8px] font-bold shrink-0"
+              [style.backgroundColor]="project.color + '30'" [style.color]="project.color" [title]="member.name">
+              {{ getInitials(member.name) }}
+            </div>
+            }
+            @if (project.members.length > 3) {
+            <div
+              class="w-6 h-6 rounded-full bg-gray-800 border border-[#16162A] flex items-center justify-center text-[8px] font-bold text-gray-400">
+              +{{ project.members.length - 3 }}
+            </div>
+            }
+            } @else {
+            <span class="text-[10px] text-gray-600 italic">No members</span>
+            }
+          </div>
+
+          <!-- Progress (desktop) -->
+          <div class="hidden sm:block sm:col-span-2">
+            <div class="flex items-center gap-2">
+              <div class="flex-1 bg-gray-800 rounded-full h-1.5 overflow-hidden">
+                <div class="h-full rounded-full transition-all"
+                  [style.width.%]="project.tasks_count ? ((project.completed_tasks_count || 0) / project.tasks_count * 100) : 0"
+                  [style.backgroundColor]="project.color"></div>
+              </div>
+              <span class="text-[10px] text-gray-500 shrink-0 font-semibold">
+                {{ project.completed_tasks_count || 0 }}/{{ project.tasks_count || 0 }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Status -->
+          <div class="col-span-4 sm:col-span-2">
+            <span
+              class="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-[#1E1E2D] text-gray-300 border border-gray-700/50">
+              {{ project.status === 'active' ? 'Active' : project.status === 'completed' ? 'Completed' : 'Archived' }}
+            </span>
+          </div>
+
+          <!-- Actions Dropdown (desktop) -->
+          <div class="hidden sm:flex sm:col-span-1 justify-end">
+            <div class="relative" (click)="$event.stopPropagation()">
+              <button (click)="toggleMenu(project.id, $event)"
+                class="p-1.5 rounded-lg text-gray-600 hover:text-gray-200 hover:bg-white/10 transition opacity-0 group-hover:opacity-100">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path
+                    d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z" />
+                </svg>
+              </button>
+              @if (projectMenuOpen() === project.id) {
+              <div
+                class="absolute right-0 top-9 w-44 bg-[#1E1E2D] border border-gray-700/60 rounded-xl shadow-2xl shadow-black/40 py-1.5 z-20">
+                <button (click)="openEditModal(project, $event)"
+                  class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-white/5 transition">
+                  <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  Modifier
+                </button>
+                <button (click)="openDeleteFromMenu(project, $event)"
+                  class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-300 hover:text-red-400 hover:bg-red-500/5 transition">
+                  <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  Supprimer
+                </button>
+              </div>
+              }
+            </div>
+          </div>
+
+        </div>
+        }
+
+      </div>
+      }
+
+      }
+
+    </div>
+  </main>
+</div>
+
+<!-- Create Project Modal (Dark Theme Overhaul) -->
+@if (showForm()) {
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-[#0A0A10]/80 backdrop-blur-sm animate-fade-in" (click)="showForm.set(false)"></div>
+  <div
+    class="relative w-full max-w-lg bg-[#16162A] border border-gray-800/80 rounded-2xl shadow-2xl overflow-hidden animate-scale-in">
+
+    <div class="px-8 pt-8 pb-4">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-2xl font-bold tracking-tight text-white">Create Project</h2>
+        <button (click)="showForm.set(false)"
+          class="p-2 -mr-2 rounded-xl text-gray-500 hover:text-white hover:bg-gray-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-gray-400 text-sm">Set up your new workspace and start collaborating.</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="createProject()" class="p-8 space-y-6">
+      @if (errorMsg()) {
+      <div class="bg-red-500/10 border border-red-500/20 text-red-400 text-sm p-3 rounded-xl flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        {{ errorMsg() }}
+      </div>
+      }
+
+      <!-- Project Name -->
+      <div>
+        <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2.5">Project Name *</label>
+        <input type="text" formControlName="name" placeholder="e.g. Q4 Marketing Campaign"
+          class="w-full bg-[#1E1E2D] border border-gray-700/50 rounded-lg px-4 py-3 text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-blue-500 transition placeholder-gray-600" />
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2.5">Description</label>
+        <textarea formControlName="description" rows="3" placeholder="What is the goal of this project?"
+          class="w-full bg-[#1E1E2D] border border-gray-700/50 rounded-lg px-4 py-3 text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-blue-500 transition placeholder-gray-600 resize-none"></textarea>
+      </div>
+
+      <!-- Project Color -->
+      <div>
+        <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2.5">Theme Color</label>
+        <div class="flex flex-wrap gap-3">
+          @for (c of colorOptions; track c.value) {
+          <button type="button" (click)="form.patchValue({ color: c.value })" [title]="c.label"
+            class="relative w-8 h-8 rounded-full transition-all focus:outline-none hover:scale-110"
+            [class]="c.bg + (form.get('color')?.value === c.value ? ' ring-2 ring-offset-2 ring-offset-[#16162A] ' + c.ring : ' opacity-70 hover:opacity-100')">
+            @if (form.get('color')?.value === c.value) {
+            <svg class="w-4 h-4 text-white absolute inset-0 m-auto" fill="none" stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+            </svg>
+            }
+          </button>
+          }
+
+          <!-- Custom color picker -->
+          <label
+            class="relative w-8 h-8 rounded-full cursor-pointer transition-all hover:scale-110 overflow-hidden flex items-center justify-center"
+            [style.backgroundColor]="isCustomColor() ? form.get('color')?.value : '#374151'"
+            [class.ring-2]="isCustomColor()" [class.ring-offset-2]="isCustomColor()"
+            [class.ring-white]="isCustomColor()" style="ring-offset-color: #16162A" title="Custom color">
+            <input type="color" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              [value]="form.get('color')?.value || '#3b82f6'"
+              (input)="form.patchValue({ color: $any($event.target).value })" />
+            @if (!isCustomColor()) {
+            <svg class="w-4 h-4 text-gray-300 pointer-events-none" fill="none" stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+            </svg>
+            } @else {
+            <svg class="w-3 h-3 text-white pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+            </svg>
+            }
+          </label>
+        </div>
+      </div>
+
+      <div class="pt-6 mt-2 border-t border-gray-800/60 flex items-center justify-end gap-3">
+        <button type="button" (click)="showForm.set(false)"
+          class="px-5 py-2.5 bg-[#1E1E2D] hover:bg-gray-800 text-gray-300 border border-gray-700/50 rounded-xl text-sm font-semibold transition">
+          Cancel
+        </button>
+        <button type="submit" [disabled]="submitting() || form.invalid"
+          class="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-semibold disabled:opacity-50 transition shadow-sm shadow-blue-500/20">
+          {{ submitting() ? 'Creating...' : 'Create Workspace' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+}
+
+@if (projectToDelete()) {
+<app-confirm-modal [title]="'Supprimer ce projet ?'"
+  [message]="'Le projet « ' + projectToDelete()!.name + ' » et toutes ses tâches seront définitivement supprimés. Cette action est irréversible.'"
+  [confirmText]="'Supprimer'" (confirmed)="deleteProject(projectToDelete()!); projectToDelete.set(null)"
+  (cancelled)="projectToDelete.set(null)" />
+}
+
+<!-- Edit Project Modal -->
+@if (projectToEdit()) {
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+  (click)="projectToEdit.set(null)">
+  <div class="w-full max-w-md bg-[#1A1B2E] border border-gray-700/60 rounded-2xl shadow-2xl shadow-black/40 p-6"
+    (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="flex items-start justify-between mb-5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+          <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-white">Edit Project Settings</h2>
+          <p class="text-xs text-gray-500">Update your project details, branding, and visibility settings.</p>
+        </div>
+      </div>
+      <button (click)="projectToEdit.set(null)" class="p-1.5 text-gray-500 hover:text-gray-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form [formGroup]="editForm" (ngSubmit)="updateProject()">
+      <!-- Project Name -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Project Name</label>
+        <input formControlName="name" type="text"
+          class="w-full bg-[#12132A] border border-gray-700/50 rounded-lg px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+          placeholder="Project name" />
+      </div>
+
+      <!-- Description -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Description</label>
+        <textarea formControlName="description" rows="3"
+          class="w-full bg-[#12132A] border border-gray-700/50 rounded-lg px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-blue-500 transition resize-none"
+          placeholder="Project description..."></textarea>
+      </div>
+
+      <!-- Color -->
+      <div class="mb-6">
+        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Project Theme Color</label>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          @for (c of colorOptions; track c.value) {
+          <button type="button" (click)="editForm.get('color')!.setValue(c.value)"
+            class="w-9 h-9 rounded-full transition-all flex items-center justify-center"
+            [class]="editForm.get('color')!.value === c.value ? 'ring-2 ring-offset-2 ring-offset-[#1A1B2E] scale-110 ' + c.ring : 'hover:scale-110'"
+            [style.backgroundColor]="c.value">
+            @if (editForm.get('color')!.value === c.value) {
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+            </svg>
+            }
+          </button>
+          }
+          <!-- Custom Color -->
+          <label
+            class="w-9 h-9 rounded-full cursor-pointer flex items-center justify-center transition-all hover:scale-110"
+            [class]="isEditCustomColor() ? 'ring-2 ring-offset-2 ring-offset-[#1A1B2E] ring-gray-400 scale-110' : ''"
+            [style.background]="isEditCustomColor() ? editForm.get('color')!.value : 'conic-gradient(red, yellow, lime, aqua, blue, magenta, red)'">
+            <input type="color" class="sr-only" [value]="editForm.get('color')!.value"
+              (input)="editForm.get('color')!.setValue($any($event.target).value)" />
+            @if (isEditCustomColor()) {
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+            </svg>
+            }
+          </label>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="pt-5 border-t border-gray-800/60 flex items-center justify-between">
+        <button type="button" (click)="deleteFromEdit()"
+          class="flex items-center gap-1.5 text-sm text-red-400 hover:text-red-300 transition font-medium">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          Delete Project
+        </button>
+        <div class="flex items-center gap-3">
+          <button type="button" (click)="projectToEdit.set(null)"
+            class="px-5 py-2.5 text-sm font-semibold text-gray-400 hover:text-gray-200 transition">
+            Cancel
+          </button>
+          <button type="submit" [disabled]="editSubmitting() || editForm.invalid"
+            class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-xl disabled:opacity-50 transition shadow-sm shadow-blue-500/20">
+            Save Changes
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+}
+
+<style>
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #2A2A3C;
+    border-radius: 6px;
+  }
+
+  .custom-scrollbar:hover::-webkit-scrollbar-thumb {
+    background: #3f3f5a;
+  }
+</style>

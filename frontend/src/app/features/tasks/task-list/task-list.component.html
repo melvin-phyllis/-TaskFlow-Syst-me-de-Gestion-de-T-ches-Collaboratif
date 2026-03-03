@@ -1,0 +1,309 @@
+<app-layout>
+  <div class="p-6 lg:p-8">
+    <!-- Page Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Toutes les tâches</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Gérez et suivez vos tâches</p>
+      </div>
+
+      <!-- Filters & Actions -->
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Search -->
+        <div class="relative">
+          <svg
+            class="w-4 h-4 text-gray-400 dark:text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input type="text" [formControl]="searchControl" placeholder="Rechercher..."
+            class="pl-9 pr-4 py-2.5 bg-white dark:bg-brand-dark border border-gray-200 dark:border-gray-700/50 rounded-lg text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-rose/30 focus:border-brand-rose w-56 transition shadow-sm dark:shadow-none" />
+        </div>
+
+        <!-- Status filter -->
+        <select [formControl]="statusFilter"
+          class="bg-white dark:bg-brand-dark border border-gray-200 dark:border-gray-700/50 rounded-lg px-3 py-2.5 text-sm text-gray-600 dark:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-rose/30 focus:border-brand-rose cursor-pointer shadow-sm dark:shadow-none transition">
+          @for (opt of statusOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+
+        <!-- Priority filter -->
+        <select [formControl]="priorityFilter"
+          class="bg-white dark:bg-brand-dark border border-gray-200 dark:border-gray-700/50 rounded-lg px-3 py-2.5 text-sm text-gray-600 dark:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-rose/30 focus:border-brand-rose cursor-pointer shadow-sm dark:shadow-none transition">
+          @for (opt of priorityOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+
+        <!-- Ownership filter -->
+        <select [formControl]="ownershipFilter"
+          class="bg-white dark:bg-brand-dark border border-gray-200 dark:border-gray-700/50 rounded-lg px-3 py-2.5 text-sm text-gray-600 dark:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-rose/30 focus:border-brand-rose cursor-pointer shadow-sm dark:shadow-none transition">
+          @for (opt of ownershipOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+
+        <!-- New Task Button -->
+        <button
+          class="inline-flex items-center gap-2 px-4 py-2.5 bg-brand-rose hover:bg-brand-rose/90 text-white text-sm font-semibold rounded-lg transition shadow-sm dark:shadow-none">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          Nouvelle tâche
+        </button>
+      </div>
+    </div>
+
+    @if (loading()) {
+    <!-- Loading State -->
+    <div
+      class="flex justify-center items-center py-32 bg-white dark:bg-brand-dark rounded-xl shadow-sm dark:shadow-none border border-gray-100 dark:border-gray-700">
+      <div class="w-10 h-10 border-[3px] border-brand-rose border-t-transparent rounded-full animate-spin"></div>
+    </div>
+    } @else {
+
+    <!-- Tasks Table -->
+    <div
+      class="bg-white dark:bg-brand-dark rounded-xl shadow-sm dark:shadow-none border border-gray-100 dark:border-gray-700 overflow-hidden">
+
+      <!-- Table Header -->
+      <div
+        class="hidden lg:grid grid-cols-[160px_1fr_160px_110px_150px_130px_80px] px-6 py-4 bg-gray-50 dark:bg-brand-darker border-b border-gray-100 dark:border-gray-700 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+        <div>Statut</div>
+        <div>Titre de la tâche</div>
+        <div>Projet</div>
+        <div>Priorité</div>
+        <div>Assignés</div>
+        <div>Échéance</div>
+        <div class="text-center">Actions</div>
+      </div>
+
+      <!-- Rows -->
+      @for (task of pagedTasks(); track task.id) {
+
+      <!-- Desktop Row (lg+) -->
+      <div
+        class="hidden lg:grid grid-cols-[160px_1fr_160px_110px_150px_130px_80px] px-6 py-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50/50 dark:hover:bg-brand-darker/50 cursor-pointer transition group items-center"
+        (click)="navigateToTask(task.id)">
+
+        <!-- Status -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-2.5 h-2.5 rounded-full shrink-0" [class]="getStatusDot(task.status)"></div>
+          <span class="text-xs font-medium text-gray-700 dark:text-gray-300">{{ getStatusLabel(task.status) }}</span>
+        </div>
+
+        <!-- Title -->
+        <div class="min-w-0 pr-6">
+          <p class="text-sm font-semibold text-gray-900 dark:text-white truncate"
+            [class.line-through]="task.status === 'completed'" [class.text-gray-400]="task.status === 'completed'"
+            [class.dark:text-gray-500]="task.status === 'completed'">
+            {{ task.title }}
+          </p>
+          @if (task.description) {
+          <p class="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">{{ task.description }}</p>
+          }
+        </div>
+
+        <!-- Project -->
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-2.5 h-2.5 rounded-full shrink-0" [style.backgroundColor]="task.project.color || '#FF78AC'">
+          </div>
+          <span class="text-xs text-gray-600 dark:text-gray-400 truncate">{{ task.project.name || '—' }}</span>
+        </div>
+
+        <!-- Priority -->
+        <div>
+          <span
+            [class]="'inline-flex px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ' + getPriorityClasses(task.priority)">
+            {{ getPriorityLabel(task.priority) }}
+          </span>
+        </div>
+
+        <!-- Assignees -->
+        <div class="flex -space-x-2 items-center">
+          @for (user of task.assignees.slice(0, 4); track user.id) {
+          <div
+            class="w-7 h-7 rounded-full bg-brand-rose/10 text-brand-rose text-[10px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-brand-dark"
+            [title]="user.name">
+            {{ getInitials(user.name) }}
+          </div>
+          }
+          @if (task.assignees.length > 4) {
+          <div
+            class="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-[10px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-brand-dark">
+            +{{ task.assignees.length - 4 }}
+          </div>
+          }
+          @if (task.assignees.length === 0) {
+          <span class="text-xs text-gray-400 dark:text-gray-500">—</span>
+          }
+        </div>
+
+        <!-- Due Date -->
+        <div class="text-xs font-medium" [class.text-red-500]="task.is_overdue" [class.text-gray-600]="!task.is_overdue"
+          [class.dark:text-gray-400]="!task.is_overdue">
+          {{ task.due_date ? (task.due_date | date:'d MMM yyyy') : '—' }}
+        </div>
+
+        <!-- Actions -->
+        <div class="flex justify-center relative">
+          <button (click)="toggleMenu(task.id, $event)"
+            class="p-2 rounded-lg text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <circle cx="5" cy="12" r="1.5" />
+              <circle cx="12" cy="12" r="1.5" />
+              <circle cx="19" cy="12" r="1.5" />
+            </svg>
+          </button>
+
+          <!-- Dropdown Menu -->
+          @if (openMenuId() === task.id) {
+          <div
+            class="absolute right-0 top-full mt-1 z-50 w-40 bg-white dark:bg-brand-dark rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 animate-scale-in"
+            (click)="$event.stopPropagation()">
+            <button (click)="editTask(task.id, $event)"
+              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              Modifier
+            </button>
+            <button (click)="confirmDelete(task.id, task.title, $event)"
+              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              Supprimer
+            </button>
+          </div>
+          }
+        </div>
+      </div>
+
+      <!-- Mobile Card (below lg) -->
+      <div
+        class="lg:hidden px-4 py-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50/50 dark:hover:bg-brand-darker/50 cursor-pointer transition"
+        (click)="navigateToTask(task.id)">
+
+        <!-- Row 1: Status + Title -->
+        <div class="flex items-start gap-3 mb-3">
+          <div class="w-2.5 h-2.5 rounded-full shrink-0 mt-1.5" [class]="getStatusDot(task.status)"></div>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-semibold text-gray-900 dark:text-white truncate"
+              [class.line-through]="task.status === 'completed'" [class.text-gray-400]="task.status === 'completed'"
+              [class.dark:text-gray-500]="task.status === 'completed'">
+              {{ task.title }}
+            </p>
+            @if (task.description) {
+            <p class="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">{{ task.description }}</p>
+            }
+          </div>
+        </div>
+
+        <!-- Row 2: Meta chips -->
+        <div class="flex flex-wrap items-end gap-2 pl-5">
+          <!-- Project -->
+          @if (task.project.name) {
+          <div
+            class="flex items-center gap-1.5 bg-gray-50 dark:bg-brand-darker px-2.5 py-1 rounded-md border border-gray-100 dark:border-gray-700">
+            <div class="w-2 h-2 rounded-full shrink-0" [style.backgroundColor]="task.project.color || '#FF78AC'"></div>
+            <span class="text-xs text-gray-600 dark:text-gray-400">{{ task.project.name }}</span>
+          </div>
+          }
+
+          <!-- Priority -->
+          <span
+            [class]="'inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ' + getPriorityClasses(task.priority)">
+            {{ getPriorityLabel(task.priority) }}
+          </span>
+
+          <!-- Assignees -->
+          @if (task.assignees.length > 0) {
+          <div class="flex -space-x-1.5 items-center">
+            @for (user of task.assignees.slice(0, 3); track user.id) {
+            <div
+              class="w-6 h-6 rounded-full bg-brand-rose/10 text-brand-rose text-[9px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-brand-dark"
+              [title]="user.name">
+              {{ getInitials(user.name) }}
+            </div>
+            }
+            @if (task.assignees.length > 3) {
+            <div
+              class="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-[9px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-brand-dark">
+              +{{ task.assignees.length - 3 }}
+            </div>
+            }
+          </div>
+          }
+
+          <!-- Due Date -->
+          @if (task.due_date) {
+          <span class="text-xs font-medium" [class.text-red-500]="task.is_overdue"
+            [class.text-gray-600]="!task.is_overdue" [class.dark:text-gray-400]="!task.is_overdue">
+            {{ task.due_date | date:'d MMM' }}
+          </span>
+          }
+        </div>
+      </div>
+      } @empty {
+      <div class="py-20 text-center bg-white dark:bg-brand-dark">
+        <svg class="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" fill="none" stroke="currentColor"
+          viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <p class="text-gray-600 dark:text-gray-400 text-sm font-medium">Aucune tâche trouvée</p>
+        <p class="text-gray-400 dark:text-gray-500 text-xs mt-1">Essayez d'ajuster vos filtres.</p>
+      </div>
+      }
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex items-center justify-between py-4 mt-4">
+      <span class="text-sm text-gray-500 dark:text-gray-400">
+        @if (filteredCount() > 0) {
+        Affichage {{ showingFrom() }}–{{ showingTo() }} sur {{ filteredCount() }} tâches
+        } @else {
+        Aucune tâche
+        }
+      </span>
+
+      @if (totalPages() > 1) {
+      <div class="flex items-center gap-1">
+        <button (click)="currentPage.set(currentPage() - 1)" [disabled]="currentPage() === 1"
+          class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 transition text-lg leading-none">
+          ‹
+        </button>
+        @for (page of pages(); track $index) {
+        @if (page === '...') {
+        <span class="w-8 h-8 flex items-center justify-center text-gray-400 dark:text-gray-500 text-sm">…</span>
+        } @else {
+        <button (click)="goToPage(page)"
+          [class]="page === currentPage() ? 'w-8 h-8 flex items-center justify-center rounded-lg bg-brand-rose text-white text-sm font-bold shadow-sm dark:shadow-none' : 'w-8 h-8 flex items-center justify-center rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 text-sm transition'">
+          {{ page }}
+        </button>
+        }
+        }
+        <button (click)="currentPage.set(currentPage() + 1)" [disabled]="currentPage() === totalPages()"
+          class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 transition text-lg leading-none">
+          ›
+        </button>
+      </div>
+      }
+    </div>
+
+    }
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  @if (taskToDelete()) {
+  <app-confirm-modal [title]="'Supprimer cette tâche ?'"
+    [message]="'La tâche « ' + taskToDelete()!.title + ' » sera définitivement supprimée. Cette action est irréversible.'"
+    [confirmText]="deleting() ? 'Suppression...' : 'Supprimer'" (confirmed)="deleteTask()"
+    (cancelled)="cancelDelete()" />
+  }
+</app-layout>
