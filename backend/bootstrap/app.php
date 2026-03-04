@@ -37,7 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (\Tymon\JWTAuth\Exceptions\JWTException $e, Request $request) {
-            if ($request->is('api/*')) {
+            if ($request->is('api/*') && !$request->is('api/auth/login', 'api/auth/register')) {
                 return response()->json(['message' => 'Token is required'], 401);
             }
         });
