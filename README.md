@@ -53,18 +53,18 @@ cd taskflow
 cp backend/.env.example backend/.env
 ```
 
-### 2. Générer les clés de l'application
-```bash
-# Générer la clé Laravel
-docker compose run --rm backend php artisan key:generate
-
-# Générer le secret JWT
-docker compose run --rm backend php artisan jwt:secret
-```
-
-### 3. Construire et démarrer tous les services
+### 2. Construire et démarrer tous les services
 ```bash
 docker compose up -d --build
+```
+
+### 3. Générer les clés de l'application
+```bash
+# Générer la clé Laravel
+docker compose exec backend php artisan key:generate
+
+# Générer le secret JWT
+docker compose exec backend php artisan jwt:secret --force
 ```
 
 ### 4. Exécuter les migrations et peupler la base
@@ -75,8 +75,8 @@ docker compose exec backend php artisan migrate --seed
 ### 5. Accéder à l'application
 | Service | URL |
 |---------|-----|
-| Frontend (Angular) | http://localhost |
-| API | http://localhost/api |
+| Frontend (Angular) | http://localhost:8080 |
+| API | http://localhost:8080/api |
 | Serveur de dev Angular | http://localhost:4200 |
 | MySQL | localhost:33060 |
 
