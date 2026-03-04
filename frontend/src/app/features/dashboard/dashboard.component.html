@@ -38,11 +38,19 @@
             </svg>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
+        <div class="flex items-center gap-1.5 text-xs font-medium" [class.text-emerald-600]="isWeeklyChangePositive()"
+          [class.dark:text-emerald-400]="isWeeklyChangePositive()" [class.text-red-500]="!isWeeklyChangePositive()">
+          @if (isWeeklyChangePositive()) {
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
           </svg>
-          +12% cette semaine
+          } @else {
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M13 17h8m0 0v-8m0 8l-8-8-4 4-6-6" />
+          </svg>
+          }
+          {{ getWeeklyChangeText() }}
         </div>
       </div>
 
@@ -68,7 +76,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          Mise à jour: il y a 2h
+          {{ getLastCompletedText() }}
         </div>
       </div>
 
@@ -88,13 +96,20 @@
             </svg>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 text-brand-rose text-xs font-medium">
+        <div class="flex items-center gap-1.5 text-xs font-medium" [class.text-brand-rose]="stats()!.overdue > 0"
+          [class.text-emerald-500]="stats()!.overdue === 0">
+          @if (stats()!.overdue > 0) {
           <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
             <path fill-rule="evenodd"
               d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
               clip-rule="evenodd" />
           </svg>
-          Attention requise
+          } @else {
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          }
+          {{ getOverdueAlertText() }}
         </div>
       </div>
 
@@ -110,7 +125,8 @@
       </div>
 
       @if (recentProjects().length === 0) {
-      <div class="bg-white dark:bg-brand-dark border border-gray-200/80 dark:border-gray-700/50 rounded-2xl p-8 text-center">
+      <div
+        class="bg-white dark:bg-brand-dark border border-gray-200/80 dark:border-gray-700/50 rounded-2xl p-8 text-center">
         <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
           <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -223,23 +239,30 @@
         </a>
       </div>
 
-      <div class="bg-white dark:bg-brand-dark border border-gray-200/80 dark:border-gray-700/50 rounded-2xl overflow-hidden shadow-sm dark:shadow-none">
+      <div
+        class="bg-white dark:bg-brand-dark border border-gray-200/80 dark:border-gray-700/50 rounded-2xl overflow-hidden shadow-sm dark:shadow-none">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse min-w-[700px]">
             <thead>
               <tr class="border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-brand-darker/50">
-                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Tâche</th>
-                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Projet</th>
-                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Priorité</th>
-                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Échéance</th>
-                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Statut</th>
+                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Tâche</th>
+                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Projet</th>
+                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Priorité</th>
+                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Échéance</th>
+                <th class="py-3.5 px-5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Statut</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
               @if (recentTasks().length === 0) {
               <tr>
                 <td colspan="5" class="py-12 text-center">
-                  <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                  <div
+                    class="w-12 h-12 mx-auto mb-3 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
                     <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -250,7 +273,8 @@
               </tr>
               } @else {
               @for (task of recentTasks().slice(0, 5); track task.id) {
-              <tr class="hover:bg-gray-50/50 dark:hover:bg-brand-darker/50 transition cursor-pointer group" [routerLink]="['/tasks', task.id]">
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-brand-darker/50 transition cursor-pointer group"
+                [routerLink]="['/tasks', task.id]">
                 <td class="py-4 px-5">
                   <div class="flex items-center gap-3">
 
@@ -274,7 +298,8 @@
                   } @else if (!task.due_date) {
                   <span class="text-gray-400">—</span>
                   } @else {
-                  <span class="text-gray-700 dark:text-gray-300">{{ task.due_date | date:'d MMM yyyy':'':'fr-FR' }}</span>
+                  <span class="text-gray-700 dark:text-gray-300">{{ task.due_date | date:'d MMM yyyy':'':'fr-FR'
+                    }}</span>
                   }
                 </td>
                 <td class="py-4 px-5">

@@ -125,11 +125,13 @@ php artisan jwt:secret
 # Exécuter les migrations avec les seeders
 php artisan migrate --seed
 
-# Démarrer le serveur de développement
-php artisan serve --port=8000
+# Démarrer le serveur de développement (port 8080 pour cohérence avec Docker)
+php artisan serve --port=8080
 ```
 
-API disponible sur : `http://localhost:8000/api`
+> **Important :** Utilisez le port 8080 pour que `environment.ts` fonctionne identiquement en mode Docker et en mode manuel.
+
+API disponible sur : `http://localhost:8080/api`
 
 ### Frontend (Angular)
 
@@ -141,8 +143,8 @@ cd frontend
 # Installer les dépendances
 npm install
 
-# Configurer l'environnement
-# Éditer src/environments/environment.ts → définir apiUrl à http://localhost:8000/api
+# L'environnement est déjà configuré pour le port 8080
+# (fonctionne avec Docker ET en mode manuel)
 
 # Démarrer le serveur de dev
 npm start

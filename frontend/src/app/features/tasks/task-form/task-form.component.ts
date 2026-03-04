@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Task } from '../../../core/models/task.model';
 import { User } from '../../../core/models/user.model';
@@ -31,7 +31,17 @@ export class TaskFormComponent implements OnInit {
   users = signal<User[]>([]);
   submitting = signal(false);
   error = signal('');
+  searchQuery = signal('');
   minDateTime = new Date().toISOString().slice(0, 16);
+
+  filteredUsers = computed(() => {
+    const query = this.searchQuery().toLowerCase().trim();
+    if (!query) return this.users();
+    return this.users().filter(user =>
+      user.name.toLowerCase().includes(query) ||
+      user.email.toLowerCase().includes(query)
+    );
+  });
 
   form = this.fb.group({
     title: ['', [Validators.required, Validators.maxLength(255)]],
@@ -81,6 +91,7 @@ export class TaskFormComponent implements OnInit {
     if (!current.includes(userId)) {
       this.form.patchValue({ assignee_ids: [...current, userId] });
     }
+    this.searchQuery.set('');
   }
 
   onAssigneeToggle(userId: number, event: Event): void {

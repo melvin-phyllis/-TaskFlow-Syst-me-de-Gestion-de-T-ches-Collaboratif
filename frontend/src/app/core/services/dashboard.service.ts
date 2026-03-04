@@ -1,5 +1,5 @@
-import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Task } from '../models/task.model';
@@ -22,6 +22,10 @@ export interface DashboardStats {
   by_status: Record<string, number>;
   by_priority: Record<string, number>;
   overdue: number;
+  tasks_this_week: number;
+  tasks_last_week: number;
+  weekly_change_percent: number;
+  last_completed_at: string | null;
   recent_tasks: Task[];
   recent_projects: RecentProject[];
 }

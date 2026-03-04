@@ -1,178 +1,237 @@
-<div class="relative h-screen bg-white overflow-hidden">
-  <div class="relative flex flex-col w-full h-screen lg:flex-row">
+<div class="min-h-screen flex">
 
-    <!-- ════════ Left: Form ════════ -->
-    <div class="flex flex-col flex-1 w-full max-w-md px-6 py-8 mx-auto overflow-y-auto lg:px-8">
+  <!-- Left panel — gradient brand -->
+  <div
+    class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#2A2A3C] via-[#1E1E2D] to-[#16162A] flex-col justify-between p-12 relative overflow-hidden">
+
+    <!-- Animated background shapes -->
+    <div class="absolute inset-0 overflow-hidden">
+      <div class="absolute -top-20 -left-20 w-80 h-80 bg-brand-rose/10 rounded-full blur-3xl animate-pulse"></div>
+      <div class="absolute bottom-20 right-10 w-96 h-96 bg-brand-teal/10 rounded-full blur-3xl animate-pulse"
+        style="animation-delay: 1s;"></div>
+      <div class="absolute top-1/2 left-1/3 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl animate-pulse"
+        style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Grid pattern -->
+    <div class="absolute inset-0 opacity-5">
+      <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="0.5" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#grid)" />
+      </svg>
+    </div>
+
+    <!-- Logo -->
+    <div class="flex items-center gap-3 relative z-10">
+
+      <span class="text-white font-bold text-xl tracking-tight hidden">TaskFlow</span>
+    </div>
+
+    <!-- Center content -->
+    <div class="relative z-10 max-w-md">
+
+      <h2 class="text-4xl xl:text-5xl font-bold text-white leading-tight mb-4">
+        Bienvenue de<br />
+        <span class="bg-gradient-to-r from-brand-rose to-brand-teal bg-clip-text text-transparent">retour !</span>
+      </h2>
+      <p class="text-gray-400 text-lg leading-relaxed">
+        Connectez-vous pour retrouver vos projets, vos tâches et votre équipe.
+      </p>
 
 
+    </div>
 
-      <!-- Content centered vertically -->
-      <div class="flex flex-col justify-center flex-1">
+    <!-- Footer -->
+    <p class="text-gray-600 text-xs relative z-10">© 2026 TaskFlow. Tous droits réservés.</p>
+  </div>
 
-        <!-- Header -->
-        <div class="mb-6">
-          <h1 class="text-3xl font-semibold text-gray-800 sm:text-4xl">Bon retour !</h1>
-          <p class="mt-2 text-sm text-gray-500">
-            Entrez votre email et votre mot de passe pour vous connecter.
-          </p>
-        </div>
+  <!-- Right panel — form -->
+  <div class="flex-1 flex items-center justify-center p-6 sm:p-8 bg-white">
+    <div class="w-full max-w-sm">
 
-        <!-- Divider -->
-        <div class="relative py-4">
-          <div class="absolute inset-0 flex items-center">
-            <div class="w-full border-t border-gray-200"></div>
-          </div>
-          <div class="relative flex justify-center text-sm">
-            <span class="px-4 text-gray-400 bg-white">TaskFlow</span>
-          </div>
-        </div>
-
-        <!-- Error message -->
-        @if (errorMessage()) {
-        <div
-          class="flex items-center gap-3 px-4 py-3 mb-5 text-sm text-red-700 border rounded-lg bg-red-50 border-red-200 animate-fade-in">
-          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <!-- Mobile logo -->
+      <div class="flex items-center gap-2 mb-8 lg:hidden">
+        <div class="w-9 h-9 bg-gradient-to-br from-brand-rose to-pink-600 rounded-xl flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
           </svg>
-          {{ errorMessage() }}
         </div>
-        }
+        <span class="text-gray-900 font-bold text-lg">TaskFlow</span>
+      </div>
 
-        <!-- Form -->
-        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-5">
-          <!-- Email -->
-          <div>
-            <label class="block mb-1.5 text-sm font-medium text-gray-700">
-              Email <span class="text-red-500">*</span>
-            </label>
-            <input type="email" formControlName="email" placeholder="vous&#64;exemple.com"
-              class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-brand-rose focus:outline-none focus:ring-2 focus:ring-brand-rose/20 transition" />
-            @if (email.touched && email.errors?.['required']) {
-            <p class="mt-1.5 text-xs text-red-500">L'email est requis</p>
-            }
-            @if (email.touched && email.errors?.['email']) {
-            <p class="mt-1.5 text-xs text-red-500">Entrez une adresse email valide</p>
-            }
+      <!-- Header -->
+      <div class="mb-8">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Se connecter</h1>
+        <p class="text-gray-500 text-sm mt-2">
+          Entrez vos identifiants pour accéder à votre compte.
+        </p>
+      </div>
+
+      <!-- Error message -->
+      @if (errorMessage()) {
+      <div
+        class="flex items-center gap-3 px-4 py-3 mb-6 text-sm text-red-700 rounded-xl bg-red-50 border border-red-100 animate-shake">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+        </svg>
+        {{ errorMessage() }}
+      </div>
+      }
+
+      <!-- Form -->
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-5">
+
+        <!-- Email -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">
+            Email
+          </label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            </span>
+            <input type="email" formControlName="email" placeholder="vous@exemple.com"
+              class="w-full h-12 rounded-xl border border-gray-200 bg-gray-50 pl-12 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-brand-rose focus:outline-none focus:ring-2 focus:ring-brand-rose/20 transition-all" />
           </div>
+          @if (email.touched && email.errors?.['required']) {
+          <p class="mt-1.5 text-xs text-red-500 flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                clip-rule="evenodd" />
+            </svg>
+            L'email est requis
+          </p>
+          }
+          @if (email.touched && email.errors?.['email']) {
+          <p class="mt-1.5 text-xs text-red-500 flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                clip-rule="evenodd" />
+            </svg>
+            Adresse email invalide
+          </p>
+          }
+        </div>
 
-          <!-- Password -->
-          <div>
-            <label class="block mb-1.5 text-sm font-medium text-gray-700">
-              Mot de passe <span class="text-red-500">*</span>
-            </label>
-            <div class="relative">
-              <input [type]="showPassword() ? 'text' : 'password'" formControlName="password"
-                placeholder="Entrez votre mot de passe"
-                class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 pr-11 text-sm text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-brand-rose focus:outline-none focus:ring-2 focus:ring-brand-rose/20 transition" />
-              <button type="button" (click)="togglePassword()"
-                class="absolute z-10 -translate-y-1/2 cursor-pointer right-4 top-1/2 text-gray-500 hover:text-gray-700 transition-colors">
-                @if (showPassword()) {
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"
-                  class="fill-current">
-                  <path fill-rule="evenodd" clip-rule="evenodd"
-                    d="M10 13.862C7.234 13.862 4.868 12.137 3.923 9.702C4.868 7.268 7.234 5.543 10 5.543C12.767 5.543 15.132 7.268 16.077 9.702C15.132 12.137 12.767 13.862 10 13.862ZM10 4.043C6.482 4.043 3.495 6.309 2.416 9.459C2.362 9.617 2.362 9.788 2.415 9.946C3.495 13.096 6.482 15.362 10 15.362C13.518 15.362 16.506 13.096 17.585 9.946C17.639 9.788 17.639 9.617 17.585 9.459C16.506 6.309 13.518 4.043 10 4.043ZM9.992 7.844C8.965 7.844 8.133 8.676 8.133 9.702C8.133 10.729 8.965 11.561 9.992 11.561H10.006C11.033 11.561 11.865 10.729 11.865 9.702C11.865 8.676 11.033 7.844 10.006 7.844H9.992Z" />
-                </svg>
-                } @else {
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"
-                  class="fill-current">
-                  <path fill-rule="evenodd" clip-rule="evenodd"
-                    d="M4.638 3.577a.75.75 0 00-1.06 1.06l1.275 1.276A8.725 8.725 0 002.416 9.46a.75.75 0 000 .486C3.495 13.096 6.482 15.362 10 15.362c1.255 0 2.442-.288 3.5-.802l1.862 1.863a.75.75 0 001.06-1.061L4.638 3.577zm7.723 9.844l-1.914-1.914a2.25 2.25 0 01-.44.053h-.015a1.858 1.858 0 01-1.859-1.858c0-.156.02-.308.056-.453L5.92 6.979A7.223 7.223 0 003.923 9.702c.945 2.435 3.311 4.16 6.077 4.16.833 0 1.629-.156 2.361-.441zm3.716-3.719a7.2 7.2 0 01-1.257 2.029l1.061 1.061a8.72 8.72 0 001.704-3.847.75.75 0 000-.486C16.506 6.309 13.518 4.043 10 4.043c-.865 0-1.698.137-2.478.39l1.229 1.23A7.225 7.225 0 0116.077 9.702z" />
-                </svg>
-                }
-              </button>
-            </div>
-            @if (password.touched && password.errors?.['required']) {
-            <p class="mt-1.5 text-xs text-red-500">Le mot de passe est requis</p>
-            }
-            @if (password.touched && password.errors?.['minlength']) {
-            <p class="mt-1.5 text-xs text-red-500">Le mot de passe doit contenir au moins 8 caractères</p>
-            }
+        <!-- Password -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">
+            Mot de passe
+          </label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </span>
+            <input [type]="showPassword() ? 'text' : 'password'" formControlName="password" placeholder="••••••••"
+              class="w-full h-12 rounded-xl border border-gray-200 bg-gray-50 pl-12 pr-12 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-brand-rose focus:outline-none focus:ring-2 focus:ring-brand-rose/20 transition-all" />
+            <button type="button" (click)="togglePassword()"
+              class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
+              @if (showPassword()) {
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              } @else {
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+              }
+            </button>
           </div>
+          @if (password.touched && password.errors?.['required']) {
+          <p class="mt-1.5 text-xs text-red-500 flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                clip-rule="evenodd" />
+            </svg>
+            Le mot de passe est requis
+          </p>
+          }
+          @if (password.touched && password.errors?.['minlength']) {
+          <p class="mt-1.5 text-xs text-red-500 flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                clip-rule="evenodd" />
+            </svg>
+            Minimum 8 caractères
+          </p>
+          }
+        </div>
 
-          <!-- Submit -->
-          <button type="submit" [disabled]="loading()"
-            class="flex items-center justify-center w-full h-11 rounded-lg bg-brand-rose text-white text-sm font-medium hover:bg-[#E8609B] disabled:opacity-60 transition-colors shadow-sm">
+        <!-- Submit button -->
+        <button type="submit" [disabled]="loading()"
+          class="relative w-full h-12 rounded-xl bg-gradient-to-r from-brand-rose to-pink-600 text-white text-sm font-semibold hover:from-pink-600 hover:to-brand-rose disabled:opacity-60 transition-all shadow-lg shadow-brand-rose/25 hover:shadow-xl hover:shadow-brand-rose/30 overflow-hidden group">
+          <span
+            class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
+          <span class="relative flex items-center justify-center gap-2">
             @if (loading()) {
-            <svg class="w-5 h-5 mr-2 animate-spin" fill="none" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor"
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
               </path>
             </svg>
-            Connexion...
+            Connexion en cours...
             } @else {
             Se connecter
+            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
             }
-          </button>
-        </form>
+          </span>
+        </button>
+      </form>
 
-        <!-- Sign up link -->
-        <div class="mt-5">
-          <p class="text-sm text-center text-gray-600 lg:text-start">
-            Pas encore de compte ?
-            <a routerLink="/auth/register" class="font-medium text-brand-rose hover:text-[#E8609B] transition-colors">
-              S'inscrire
-            </a>
-          </p>
+      <!-- Divider -->
+      <div class="relative my-8">
+        <div class="absolute inset-0 flex items-center">
+          <div class="w-full border-t border-gray-200"></div>
+        </div>
+        <div class="relative flex justify-center text-xs">
+          <span class="px-4 bg-white text-gray-400">Nouveau sur TaskFlow ?</span>
+        </div>
+      </div>
+
+      <!-- Sign up link -->
+      <a routerLink="/auth/register"
+        class="flex items-center justify-center gap-2 w-full h-12 rounded-xl border-2 border-gray-200 text-gray-700 text-sm font-semibold hover:border-brand-rose hover:text-brand-rose transition-all group">
+        Créer un compte
+        <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor"
+          viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+        </svg>
+      </a>
+
+      <!-- Demo credentials -->
+      <div class="mt-8 p-4 bg-gray-50 rounded-xl border border-gray-100">
+        <p class="text-xs font-medium text-gray-500 mb-2">Identifiants de démo :</p>
+        <div class="space-y-1 text-xs text-gray-600">
+          <p><span class="text-gray-400">Email:</span> thomas.durand&#64;entreprise.fr</p>
+          <p><span class="text-gray-400">Mot de passe:</span> password</p>
         </div>
       </div>
     </div>
-
-    <!-- ════════ Right: Decorative panel ════════ -->
-    <div class="relative items-center justify-center hidden w-1/2 lg:grid" style="background-color: #2A2A3C;">
-
-      <!-- Grid decoration top-right -->
-      <div class="absolute top-0 right-0 -z-0 w-full max-w-[250px] xl:max-w-[450px] opacity-10">
-        <svg viewBox="0 0 450 450" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g opacity="0.5" stroke="#FF78AC" stroke-width="0.5">
-            @for (i of [0,1,2,3,4,5,6,7,8,9]; track i) {
-            <line [attr.x1]="i * 50" y1="0" [attr.x2]="i * 50" y2="450" />
-            <line x1="0" [attr.y1]="i * 50" x2="450" [attr.y2]="i * 50" />
-            }
-          </g>
-        </svg>
-      </div>
-
-      <!-- Grid decoration bottom-left -->
-      <div class="absolute bottom-0 left-0 -z-0 w-full max-w-[250px] xl:max-w-[450px] rotate-180 opacity-10">
-        <svg viewBox="0 0 450 450" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g opacity="0.5" stroke="#A8D5E3" stroke-width="0.5">
-            @for (i of [0,1,2,3,4,5,6,7,8,9]; track i) {
-            <line [attr.x1]="i * 50" y1="0" [attr.x2]="i * 50" y2="450" />
-            <line x1="0" [attr.y1]="i * 50" x2="450" [attr.y2]="i * 50" />
-            }
-          </g>
-        </svg>
-      </div>
-
-      <!-- Center content -->
-      <div class="relative z-10 flex flex-col items-center max-w-xs text-center">
-        <div class="flex items-center justify-center w-16 h-16 mb-6 rounded-2xl bg-brand-rose/20">
-          <svg class="w-8 h-8 text-brand-rose" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-          </svg>
-        </div>
-        <h2 class="text-2xl font-semibold text-white mb-3">TaskFlow</h2>
-        <p class="text-gray-400 text-sm leading-relaxed">
-          Gérez vos projets, organisez vos tâches et collaborez avec votre équipe — simplement et efficacement.
-        </p>
-
-        <!-- Feature pills -->
-        <div class="flex flex-wrap justify-center gap-2 mt-8">
-          <span class="px-3 py-1.5 text-xs font-medium rounded-full bg-brand-rose/15 text-brand-rose">
-            Projets
-          </span>
-          <span class="px-3 py-1.5 text-xs font-medium rounded-full bg-brand-teal/20 text-brand-teal">
-            Tâches
-          </span>
-          <span class="px-3 py-1.5 text-xs font-medium rounded-full bg-white/10 text-gray-300">
-            Équipes
-          </span>
-        </div>
-      </div>
-    </div>
-
   </div>
+
 </div>

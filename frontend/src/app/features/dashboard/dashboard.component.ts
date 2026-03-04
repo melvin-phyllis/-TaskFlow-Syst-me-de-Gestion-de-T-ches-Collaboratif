@@ -92,4 +92,42 @@ export class DashboardComponent implements OnInit {
     };
     return map[priority] ?? priority;
   }
+
+  getWeeklyChangeText(): string {
+    const stats = this.stats();
+    if (!stats) return '';
+    const percent = stats.weekly_change_percent;
+    if (percent > 0) return `+${percent}% cette semaine`;
+    if (percent < 0) return `${percent}% cette semaine`;
+    return 'Stable cette semaine';
+  }
+
+  isWeeklyChangePositive(): boolean {
+    return (this.stats()?.weekly_change_percent ?? 0) >= 0;
+  }
+
+  getLastCompletedText(): string {
+    const stats = this.stats();
+    if (!stats?.last_completed_at) return 'Aucune tâche terminée';
+
+    const lastDate = new Date(stats.last_completed_at);
+    const now = new Date();
+    const diffMs = now.getTime() - lastDate.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+
+    if (diffMins < 1) return 'Mise à jour: à l\'instant';
+    if (diffMins < 60) return `Mise à jour: il y a ${diffMins}min`;
+    if (diffHours < 24) return `Mise à jour: il y a ${diffHours}h`;
+    if (diffDays === 1) return 'Mise à jour: hier';
+    return `Mise à jour: il y a ${diffDays}j`;
+  }
+
+  getOverdueAlertText(): string {
+    const overdue = this.stats()?.overdue ?? 0;
+    if (overdue === 0) return 'Tout est à jour';
+    if (overdue === 1) return '1 tâche à traiter';
+    return `${overdue} tâches à traiter`;
+  }
 }

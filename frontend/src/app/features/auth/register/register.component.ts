@@ -32,11 +32,38 @@ export class RegisterComponent {
 
   loading = signal(false);
   errorMessage = signal('');
+  showPassword = signal(false);
 
   get name() { return this.form.get('name')!; }
   get email() { return this.form.get('email')!; }
   get password() { return this.form.get('password')!; }
   get passwordConfirmation() { return this.form.get('password_confirmation')!; }
+
+  togglePassword(): void {
+    this.showPassword.update(v => !v);
+  }
+
+  getPasswordStrength(): number {
+    const pwd = this.password.value || '';
+    let strength = 0;
+    if (pwd.length >= 8) strength++;
+    if (/[A-Z]/.test(pwd)) strength++;
+    if (/[0-9]/.test(pwd)) strength++;
+    if (/[^A-Za-z0-9]/.test(pwd)) strength++;
+    return strength;
+  }
+
+  getPasswordStrengthLabel(): string {
+    const strength = this.getPasswordStrength();
+    switch (strength) {
+      case 0: return '';
+      case 1: return 'Faible';
+      case 2: return 'Moyen';
+      case 3: return 'Fort';
+      case 4: return 'Très fort';
+      default: return '';
+    }
+  }
 
   onSubmit(): void {
     if (this.form.invalid) {
