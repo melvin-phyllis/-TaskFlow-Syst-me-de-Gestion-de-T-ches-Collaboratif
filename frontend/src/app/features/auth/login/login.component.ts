@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-login',
@@ -14,6 +15,7 @@ export class LoginComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private toast = inject(ToastService);
 
   form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -43,10 +45,15 @@ export class LoginComponent {
     const { email, password } = this.form.getRawValue();
 
     this.authService.login(email!, password!).subscribe({
-      next: () => this.router.navigate(['/dashboard']),
+      next: () => {
+        this.toast.success('Connexion réussie !');
+        this.router.navigate(['/dashboard']);
+      },
       error: err => {
         this.loading.set(false);
-        this.errorMessage.set(err.error?.message ?? 'Échec de la connexion. Veuillez réessayer.');
+        const msg = err.error?.message ?? 'Échec de la connexion. Veuillez réessayer.';
+        this.errorMessage.set(msg);
+        this.toast.error(msg);
       },
     });
   }

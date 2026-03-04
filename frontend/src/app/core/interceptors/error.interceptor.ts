@@ -1,9 +1,10 @@
-import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, switchMap, throwError, BehaviorSubject, filter, take } from 'rxjs';
+import { BehaviorSubject, catchError, filter, switchMap, take, throwError } from 'rxjs';
 import { AuthStore } from '../../store/auth.store';
 import { AuthService } from '../services/auth.service';
+import { ToastService } from '../services/toast.service';
 
 // Module-level state to coordinate concurrent refresh attempts
 let isRefreshing = false;
@@ -13,6 +14,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const authStore = inject(AuthStore);
   const authService = inject(AuthService);
+  const toast = inject(ToastService);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
@@ -34,6 +36,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             catchError(refreshError => {
               isRefreshing = false;
               authStore.clearAuth();
+              toast.warning('Session expirée, veuillez vous reconnecter');
               router.navigate(['/auth/login']);
               return throwError(() => refreshError);
             })
@@ -50,6 +53,17 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             }))
           )
         );
+      }
+
+      // Handle other HTTP errors globally
+      if (error.status === 403) {
+        toast.error('Accès non autorisé');
+      } else if (error.status === 404) {
+        toast.error('Ressource introuvable');
+      } else if (error.status >= 500) {
+        toast.error('Erreur serveur. Veuillez réessayer plus tard.');
+      } else if (error.status === 0) {
+        toast.error('Connexion au serveur impossible');
       }
 
       return throwError(() => error);

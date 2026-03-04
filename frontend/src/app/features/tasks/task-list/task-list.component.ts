@@ -4,6 +4,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TaskPriority, TaskStatus } from '../../../core/models/task.model';
 import { TaskService } from '../../../core/services/task.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 import { LayoutComponent } from '../../../shared/components/layout/layout.component';
 import { AuthStore } from '../../../store/auth.store';
@@ -19,6 +20,7 @@ export class TaskListComponent implements OnInit {
   private taskService = inject(TaskService);
   private authStore = inject(AuthStore);
   private router = inject(Router);
+  private toast = inject(ToastService);
   taskStore = inject(TaskStore);
 
   priorityFilter = new FormControl<TaskPriority | 'all'>('all');
@@ -226,9 +228,11 @@ export class TaskListComponent implements OnInit {
         this.taskStore.removeTask(task.id);
         this.taskToDelete.set(null);
         this.deleting.set(false);
+        this.toast.success('Tâche supprimée');
       },
       error: () => {
         this.deleting.set(false);
+        this.toast.error('Échec de la suppression');
       }
     });
   }

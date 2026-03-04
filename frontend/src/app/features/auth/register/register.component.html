@@ -52,7 +52,7 @@
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1.5">Nom complet</label>
           <input type="text" formControlName="name" placeholder="Jean Dupont"
-            class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-rose focus:border-transparent transition" />
+            class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-rose focus:border-transparent transition" />
           @if (name.touched && name.errors?.['required']) {
           <p class="text-red-500 text-xs mt-1">Le nom est requis</p>
           }
@@ -61,7 +61,7 @@
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1.5">Email</label>
           <input type="email" formControlName="email" placeholder="vous@exemple.com"
-            class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-rose focus:border-transparent transition" />
+            class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-rose focus:border-transparent transition" />
           @if (email.touched && email.errors?.['required']) {
           <p class="text-red-500 text-xs mt-1">L'email est requis</p>
           }
@@ -73,7 +73,7 @@
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1.5">Mot de passe</label>
           <input type="password" formControlName="password" placeholder="Min. 8 caractères"
-            class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-rose focus:border-transparent transition" />
+            class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-rose focus:border-transparent transition" />
           @if (password.touched && password.errors?.['minlength']) {
           <p class="text-red-500 text-xs mt-1">Le mot de passe doit contenir au moins 8 caractères</p>
           }
@@ -82,7 +82,7 @@
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1.5">Confirmer le mot de passe</label>
           <input type="password" formControlName="password_confirmation" placeholder="Répétez le mot de passe"
-            class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-rose focus:border-transparent transition" />
+            class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-rose focus:border-transparent transition" />
           @if (form.errors?.['mismatch'] && passwordConfirmation.touched) {
           <p class="text-red-500 text-xs mt-1">Les mots de passe ne correspondent pas</p>
           }

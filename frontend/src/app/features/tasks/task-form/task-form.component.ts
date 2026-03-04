@@ -1,11 +1,12 @@
-import { Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { TaskService } from '../../../core/services/task.service';
-import { UserService } from '../../../core/services/user.service';
-import { TaskStore } from '../../../store/task.store';
+import { Component, OnInit, inject, input, output, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Task } from '../../../core/models/task.model';
 import { User } from '../../../core/models/user.model';
+import { TaskService } from '../../../core/services/task.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { UserService } from '../../../core/services/user.service';
+import { TaskStore } from '../../../store/task.store';
 
 @Component({
   selector: 'app-task-form',
@@ -25,6 +26,7 @@ export class TaskFormComponent implements OnInit {
   private taskService = inject(TaskService);
   private userService = inject(UserService);
   private taskStore = inject(TaskStore);
+  private toast = inject(ToastService);
 
   users = signal<User[]>([]);
   submitting = signal(false);
@@ -121,12 +123,15 @@ export class TaskFormComponent implements OnInit {
           this.taskStore.updateTask(task);
           this.taskUpdated.emit(task);
           this.submitting.set(false);
+          this.toast.success('Tâche modifiée avec succès');
         },
         error: err => {
           const errors = err.error?.errors;
-          this.error.set(errors
+          const msg = errors
             ? Object.values(errors).flat().join(', ')
-            : err.error?.message ?? 'Failed to update task');
+            : err.error?.message ?? 'Échec de la modification';
+          this.error.set(msg);
+          this.toast.error(msg);
           this.submitting.set(false);
         },
       });
@@ -137,12 +142,15 @@ export class TaskFormComponent implements OnInit {
           this.taskCreated.emit(task);
           this.form.reset({ status: 'pending', priority: 'medium', assignee_ids: [] });
           this.submitting.set(false);
+          this.toast.success('Tâche créée avec succès');
         },
         error: err => {
           const errors = err.error?.errors;
-          this.error.set(errors
+          const msg = errors
             ? Object.values(errors).flat().join(', ')
-            : err.error?.message ?? 'Failed to create task');
+            : err.error?.message ?? 'Échec de la création';
+          this.error.set(msg);
+          this.toast.error(msg);
           this.submitting.set(false);
         },
       });

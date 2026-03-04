@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Project } from '../../../core/models/project.model';
 import { ProjectService } from '../../../core/services/project.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 import { LayoutComponent } from '../../../shared/components/layout/layout.component';
 import { ProjectStore } from '../../../store/project.store';
@@ -16,6 +17,7 @@ import { ProjectStore } from '../../../store/project.store';
 })
 export class ProjectListComponent implements OnInit {
   private projectService = inject(ProjectService);
+  private toast = inject(ToastService);
   projectStore = inject(ProjectStore);
 
   showForm = signal(false);
@@ -130,10 +132,12 @@ export class ProjectListComponent implements OnInit {
           this.projectStore.updateProject(updated);
           this.projectToEdit.set(null);
           this.editSubmitting.set(false);
+          this.toast.success('Projet modifié avec succès');
         },
         error: err => {
-          this.errorMsg.set(err.error?.message ?? 'Failed to update project');
+          this.errorMsg.set(err.error?.message ?? 'Échec de la modification');
           this.editSubmitting.set(false);
+          this.toast.error(err.error?.message ?? 'Échec de la modification');
         },
       });
   }
@@ -155,17 +159,25 @@ export class ProjectListComponent implements OnInit {
           this.showForm.set(false);
           this.form.reset({ color: '#3b82f6' });
           this.submitting.set(false);
+          this.toast.success('Projet créé avec succès');
         },
         error: err => {
-          this.errorMsg.set(err.error?.message ?? 'Failed to create project');
+          this.errorMsg.set(err.error?.message ?? 'Échec de la création');
           this.submitting.set(false);
+          this.toast.error(err.error?.message ?? 'Échec de la création');
         },
       });
   }
 
   deleteProject(project: Project): void {
     this.projectService.deleteProject(project.id).subscribe({
-      next: () => this.projectStore.removeProject(project.id),
+      next: () => {
+        this.projectStore.removeProject(project.id);
+        this.toast.success('Projet supprimé');
+      },
+      error: () => {
+        this.toast.error('Échec de la suppression du projet');
+      },
     });
   }
 }
