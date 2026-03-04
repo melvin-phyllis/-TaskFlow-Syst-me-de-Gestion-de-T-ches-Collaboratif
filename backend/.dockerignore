@@ -1,0 +1,16 @@
+vendor
+node_modules
+.git
+.gitignore
+*.md
+.vscode
+.idea
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+tests
+phpunit.xml
+.env
+.env.*
+docker-compose*.yml

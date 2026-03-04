@@ -1,0 +1,14 @@
+node_modules
+dist
+    .angular
+    .git
+    .gitignore
+    *.md
+        .vscode
+        .idea
+coverage
+e2e
+    *.log
+npm - debug.log *
+.env
+        .env.*
